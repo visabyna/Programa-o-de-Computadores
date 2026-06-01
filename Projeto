@@ -1,0 +1,144 @@
+# ==============================================================================
+# Sistema de Educação Unificado - SEU
+# Instituição FundaVest
+# Projeto Final: Sistema de Gestão de Notas e Faltas (Educação Básica)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. FUNÇÕES UTILITÁRIAS (Cálculos e Processamento)
+# ------------------------------------------------------------------------------
+
+def calcular_nota(n1, n2):
+    """Calcula a média simples entre duas notas."""
+    return (n1 + n2) / 2
+
+
+def calcular_frequencia(faltas, qtd_disciplinas):
+    """Calcula o percentual de frequência baseado no total de faltas (100 aulas por matéria)."""
+    total_aulas = qtd_disciplinas * 100
+    soma_faltas = sum(faltas)
+    frequencia = ((total_aulas - soma_faltas) / total_aulas) * 100
+    return frequencia
+
+
+# ------------------------------------------------------------------------------
+# 2. FUNÇÃO DE CADASTRO DE DADOS
+# ------------------------------------------------------------------------------
+
+def cadastro_dados():
+    """Realiza a interface de entrada de dados do aluno e das disciplinas."""
+    print("==========================================")
+    print("      Sistema de Educação Unificado       ")
+    print("          Instituição FundaVest           ")
+    print("==========================================")
+
+    # Dados básicos do aluno
+    nome = input("\nDigite o nome do aluno: ")
+    serie = input("Digite a série (ex: 1º ano, 2º ano, 3º ano): ")
+
+    # Validação da quantidade de disciplinas
+    while True:
+        qtd = int(input("Quantas disciplinas deseja cadastrar? (máx 15): "))
+        if qtd <= 0:
+            print("Erro: digite pelo menos 1 disciplina.")
+        elif qtd > 15:
+            print("Erro: o máximo permitido é 15 disciplinas.")
+        else:
+            break
+
+    # Listas para armazenamento dos dados
+    disciplinas = []
+    notas1 = []
+    notas2 = []
+    faltas = []
+    medias = []
+
+    print("\n--- Registro de Notas e Faltas (2 Provas por Matéria) ---")
+
+    # Laço para cadastrar cada disciplina
+    for i in range(qtd):
+        print(f"\n--> Disciplina {i + 1}:")
+        materia = input("Nome da disciplina: ")
+        disciplinas.append(materia)
+
+        # Validação da Nota 1
+        while True:
+            n1 = float(input(f"  Digite a nota 1 de {materia}: "))
+            if 0 <= n1 <= 10:
+                break
+            print("  Erro: a nota deve estar entre 0 e 10.")
+        notas1.append(n1)
+
+        # Validação da Nota 2
+        while True:
+            n2 = float(input(f"  Digite a nota 2 de {materia}: "))
+            if 0 <= n2 <= 10:
+                break
+            print("  Erro: a nota deve estar entre 0 e 10.")
+        notas2.append(n2)
+
+        # Validação das Faltas
+        while True:
+            falta = int(input(f"  Digite a quantidade de faltas em {materia}: "))
+            if falta >= 0:
+                break
+            print("  Erro: o número de faltas não pode ser negativo.")
+        faltas.append(falta)
+
+        # Cálculo imediato e armazenamento da média da disciplina
+        media_disc = calcular_nota(n1, n2)
+        medias.append(media_disc)
+        print(f"  Média em {materia}: {media_disc:.2f}")
+
+    return nome, serie, disciplinas, notas1, notas2, faltas, medias
+
+
+# ------------------------------------------------------------------------------
+# 3. FUNÇÃO DE RELATÓRIO FINAL
+# ------------------------------------------------------------------------------
+
+def gerar_relatorio(nome, serie, disciplinas, notas1, notas2, faltas, medias):
+    """Processa a situação final e exibe o boletim completo do estudante."""
+    # Processamento de médias e frequência globais
+    media_geral = sum(medias) / len(medias)
+    frequencia_geral = calcular_frequencia(faltas, len(disciplinas))
+
+    # Critérios de avaliação baseados na LDB (Frequência mínima de 75%)
+    if frequencia_geral < 75:
+        situacao = "Reprovado por falta"
+    elif media_geral >= 7:
+        situacao = "Aprovado"
+    elif media_geral >= 5:
+        situacao = "Recuperação"
+    else:
+        situacao = "Reprovado por nota"
+
+    # Saída do Relatório Final formatado
+    print("\n==================================================")
+    print("                 BOLETIM ESCOLAR                  ")
+    print("==================================================")
+    print(f"Aluno: {nome}")
+    print(f"Série: {serie}")
+    print("--------------------------------------------------")
+    print(f"{'Disciplina':<15} | {'Nota 1':<6} | {'Nota 2':<6} | {'Média':<5} | {'Faltas'}")
+    print("--------------------------------------------------")
+    
+    for i in range(len(disciplinas)):
+        print(f"{disciplinas[i]:<15} | {notas1[i]:<6.1f} | {notas2[i]:<6.1f} | {medias[i]:<5.1f} | {faltas[i]}")
+    
+    print("--------------------------------------------------")
+    print(f"MÉDIA GERAL:       {media_geral:.2f}")
+    print(f"FREQUÊNCIA GERAL:  {frequencia_geral:.2f}%")
+    print(f"SITUAÇÃO FINAL:    {situacao.upper()}")
+    print("==================================================")
+
+
+# ------------------------------------------------------------------------------
+# PROGRAMA PRINCIPAL
+# ------------------------------------------------------------------------------
+if __name__ == "__main__":
+    # Executa o cadastro e armazena o retorno na tupla 'dados'
+    dados = cadastro_dados()
+    
+    # Desempacota os dados e gera o relatório final
+    gerar_relatorio(*dados)
