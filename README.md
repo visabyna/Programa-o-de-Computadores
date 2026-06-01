@@ -38,6 +38,6 @@ O sistema permite:
 ## Integrantes
 
 * Ana Karla
-* Flávio Vinicius 
-* Lucas Miranda
-* Vitória Sabyna
+* Flavio Vinicius 
+* Lucas Oliveira Miranda
+* Vitoria Sabyna
