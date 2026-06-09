@@ -27,6 +27,7 @@ def calcular_frequencia(faltas, qtd_disciplinas):
 
 def cadastro_dados():
     """Realiza a interface de entrada de dados do aluno e das disciplinas."""
+    
     print("==========================================")
     print("      Sistema de Educação Unificado       ")
     print("          Instituição FundaVest           ")
@@ -39,6 +40,7 @@ def cadastro_dados():
     # Validação da quantidade de disciplinas
     while True:
         qtd = int(input("Quantas disciplinas deseja cadastrar? (máx 15): "))
+        
         if qtd <= 0:
             print("Erro: digite pelo menos 1 disciplina.")
         elif qtd > 15:
@@ -55,39 +57,50 @@ def cadastro_dados():
 
     print("\n--- Registro de Notas e Faltas (2 Provas por Matéria) ---")
 
-    # Laço para cadastrar cada disciplina
+    # Cadastro das disciplinas
     for i in range(qtd):
         print(f"\n--> Disciplina {i + 1}:")
+        
         materia = input("Nome da disciplina: ")
         disciplinas.append(materia)
 
         # Validação da Nota 1
         while True:
             n1 = float(input(f"  Digite a nota 1 de {materia}: "))
+            
             if 0 <= n1 <= 10:
                 break
+            
             print("  Erro: a nota deve estar entre 0 e 10.")
+        
         notas1.append(n1)
 
         # Validação da Nota 2
         while True:
             n2 = float(input(f"  Digite a nota 2 de {materia}: "))
+            
             if 0 <= n2 <= 10:
                 break
+            
             print("  Erro: a nota deve estar entre 0 e 10.")
+        
         notas2.append(n2)
 
-        # Validação das Faltas
+        # Validação das faltas
         while True:
             falta = int(input(f"  Digite a quantidade de faltas em {materia}: "))
+            
             if falta >= 0:
                 break
+            
             print("  Erro: o número de faltas não pode ser negativo.")
+        
         faltas.append(falta)
 
-        # Cálculo imediato e armazenamento da média da disciplina
+        # Cálculo da média da disciplina
         media_disc = calcular_nota(n1, n2)
         medias.append(media_disc)
+
         print(f"  Média em {materia}: {media_disc:.2f}")
 
     return nome, serie, disciplinas, notas1, notas2, faltas, medias
@@ -99,21 +112,20 @@ def cadastro_dados():
 
 def gerar_relatorio(nome, serie, disciplinas, notas1, notas2, faltas, medias):
     """Processa a situação final e exibe o boletim completo do estudante."""
-    # Processamento de médias e frequência globais
+
+    # Cálculo da média geral e frequência geral
     media_geral = sum(medias) / len(medias)
     frequencia_geral = calcular_frequencia(faltas, len(disciplinas))
 
-    # Critérios de avaliação baseados na LDB (Frequência mínima de 75%)
+    # Critérios de avaliação (apenas aprovado ou reprovado)
     if frequencia_geral < 75:
-        situacao = "Reprovado por falta"
-    elif media_geral >= 7:
-        situacao = "Aprovado"
+        situacao = "Reprovado"
     elif media_geral >= 5:
-        situacao = "Recuperação"
+        situacao = "Aprovado"
     else:
-        situacao = "Reprovado por nota"
+        situacao = "Reprovado"
 
-    # Saída do Relatório Final formatado
+    # Exibição do relatório
     print("\n==================================================")
     print("                 BOLETIM ESCOLAR                  ")
     print("==================================================")
@@ -122,10 +134,16 @@ def gerar_relatorio(nome, serie, disciplinas, notas1, notas2, faltas, medias):
     print("--------------------------------------------------")
     print(f"{'Disciplina':<15} | {'Nota 1':<6} | {'Nota 2':<6} | {'Média':<5} | {'Faltas'}")
     print("--------------------------------------------------")
-    
+
     for i in range(len(disciplinas)):
-        print(f"{disciplinas[i]:<15} | {notas1[i]:<6.1f} | {notas2[i]:<6.1f} | {medias[i]:<5.1f} | {faltas[i]}")
-    
+        print(
+            f"{disciplinas[i]:<15} | "
+            f"{notas1[i]:<6.1f} | "
+            f"{notas2[i]:<6.1f} | "
+            f"{medias[i]:<5.1f} | "
+            f"{faltas[i]}"
+        )
+
     print("--------------------------------------------------")
     print(f"MÉDIA GERAL:       {media_geral:.2f}")
     print(f"FREQUÊNCIA GERAL:  {frequencia_geral:.2f}%")
@@ -136,9 +154,11 @@ def gerar_relatorio(nome, serie, disciplinas, notas1, notas2, faltas, medias):
 # ------------------------------------------------------------------------------
 # PROGRAMA PRINCIPAL
 # ------------------------------------------------------------------------------
+
 if __name__ == "__main__":
-    # Executa o cadastro e armazena o retorno na tupla 'dados'
-    dados = cadastro_dados()
     
-    # Desempacota os dados e gera o relatório final
+    # Cadastro dos dados do aluno
+    dados = cadastro_dados()
+
+    # Geração do boletim final
     gerar_relatorio(*dados)
